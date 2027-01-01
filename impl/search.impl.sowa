@@ -200,6 +200,7 @@ type Asked
   common: List<Int>
   phrases: List<List<Int>>
   without: List<Int>
+  without_phrases: List<List<Int>>
   missing: Bool
 
 fn find(index: Index, query: String, limit: Int(α > 0)) -> List<String>(len(α) <= limit)
@@ -218,11 +219,16 @@ fn find(index: Index, query: String, limit: Int(α > 0)) -> List<String>(len(α)
   return ids
 
 fn understood(index: Index, query: String) -> Asked
-  pieces = split(query, "\"")
-  var asked = Asked(words: [], common: [], phrases: [], without: [], missing: false)
+  pieces = split(typed_simply(query), "\"")
+  var asked = Asked(words: [], common: [], phrases: [], without: [], without_phrases: [], missing: false)
+  var after_minus = false
   var i = 0
   for piece in pieces
-    if i % 2 == 1 && i + 1 < len(pieces)
+    if i % 2 == 1 && i + 1 < len(pieces) && after_minus
+      unwanted = split(plain(piece), " ").filter(word => word != "").map(word => number(index, word))
+      if len(unwanted) > 0
+        asked = asked with without_phrases: asked.without_phrases + [unwanted]
+    else if i % 2 == 1 && i + 1 < len(pieces)
       var phrase = []
       for word in split(plain(piece), " ")
         if word != ""
@@ -232,6 +238,7 @@ fn understood(index: Index, query: String) -> Asked
       asked = asked with phrases: asked.phrases + [phrase]
     else
       for typed in split(piece, " ")
+        after_minus = typed == "-"
         for word in split(plain(typed), " ")
           if word != "" && starts_with(typed, "-")
             asked = asked with without: asked.without + [number(index, word)]
@@ -241,6 +248,19 @@ fn understood(index: Index, query: String) -> Asked
   if len(asked.words) == 0 && not asked.missing
     return asked with words: asked.common
   return asked
+
+// Każdy cudzysłów to ", a każdy odstęp, także nowa linia, to spacja. Telefon sam wstawia „ i ”.
+fn typed_simply(query: String) -> String
+  example typed_simply("„Ala” «ma»\n“kota”") == "\"Ala\" \"ma\" \"kota\""
+  var out = ""
+  for c in chars(query)
+    if contains("„”“«»", c)
+      out = out + "\""
+    else if contains(" \t\r\n", c)
+      out = out + " "
+    else
+      out = out + c
+  return out
 
 // Słowa takie jak "w" i "na" są prawie wszędzie, więc liczą się tylko we frazie albo gdy nie ma innych.
 fn with_word(asked: Asked, word: String, id: Int) -> Asked
@@ -501,7 +521,7 @@ fn best_first(heap: List<Int>) -> List<Int>
       out = out + [16777215 - entry % 16777216]
   return out
 
-// Czy dokument ma wszystkie frazy i żadnego wykluczonego słowa.
+// Czy dokument ma wszystkie frazy i nie ma żadnego wykluczonego słowa ani żadnej wykluczonej frazy.
 fn allowed(index: Index, page: Int, asked: Asked) -> Bool
   for id in asked.without
     if id >= 0
@@ -511,6 +531,9 @@ fn allowed(index: Index, page: Int, asked: Asked) -> Bool
         return false
   for phrase in asked.phrases
     if not has_phrase(index, page, phrase)
+      return false
+  for phrase in asked.without_phrases
+    if has_phrase(index, page, phrase)
       return false
   return true
 

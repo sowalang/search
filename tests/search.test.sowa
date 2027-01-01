@@ -49,6 +49,40 @@ test Fraza i wykluczenie
   len(find(index, "dom -słoń", 10)) == 3
   len(find(index, "\"dom", 10)) == 3
 
+test Minus przed cudzysłowem wyklucza frazę
+  index = build([
+    Document(id: "1", title: "Einstein", text: "Jego teoria względności to nowa fizyka."),
+    Document(id: "2", title: "Fizyka", text: "Teoria i doświadczenie. Względności tu nie ma."),
+    Document(id: "3", title: "Chemia", text: "Uczy się jej w szkole.")])
+  find(index, "fizyka -\"teoria względności\"", 10) == ["2"]
+  find(index, "-\"teorie względności\" fizyka", 10) == ["2"]
+  find(index, "fizyka -„teoria względności”", 10) == ["2"]
+  find(index, "fizyka \"teoria względności\"", 10) == ["1"]
+  find(index, "fizyka -\"względności teoria\"", 10) == ["2", "1"]
+  find(index, "fizyka -\"teoria nieznana\"", 10) == ["2", "1"]
+  find(index, "fizyka -\"\"", 10) == ["2", "1"]
+  find(index, "-\"szkole\" \"teoria względności\"", 10) == ["1"]
+  find(index, "-\"teoria względności\"", 10) == []
+
+test Cudzysłów może być polski, angielski albo francuski
+  index = build([
+    Document(id: "1", title: "Psy", text: "Pies pilnuje domu."),
+    Document(id: "2", title: "Dom", text: "Domu pilnuje pies.")])
+  find(index, "„pilnuje domu”", 10) == ["1"]
+  find(index, "„pilnuje domu\"", 10) == ["1"]
+  find(index, "“pilnuje domu”", 10) == ["1"]
+  find(index, "«pilnuje domu»", 10) == ["1"]
+  find(index, "»pilnuje domu«", 10) == ["1"]
+  len(find(index, "„pilnuje domu", 10)) == 2
+
+test Słowa w zapytaniu może dzielić tabulator albo nowa linia
+  index = build([
+    Document(id: "1", title: "Psy", text: "Pies pilnuje domu."),
+    Document(id: "2", title: "Dom", text: "Stoi na łące.")])
+  find(index, "dom\t-pies", 10) == ["2"]
+  find(index, "dom\n-pies", 10) == ["2"]
+  find(index, "dom\n-\"pilnuje domu\"", 10) == ["2"]
+
 test Fraza nie przechodzi z tytułu do treści ani do następnego dokumentu
   index = build([
     Document(id: "1", title: "Duży", text: "Dom"),

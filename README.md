@@ -1,6 +1,6 @@
 # search
 
-Biblioteka w języku [Sowa](https://github.com/marcin/sowa): wyszukuje w tekstach. Zna polską odmianę, poprawia literówki i układa wyniki od najtrafniejszego.
+Biblioteka w języku [Sowa](https://github.com/sowalang/sowa): wyszukuje w tekstach. Zna polską odmianę, poprawia literówki i układa wyniki od najtrafniejszego.
 
 ```sh
 sowa add https://github.com/sowalang/search
@@ -29,8 +29,8 @@ Biblioteka ma same czyste funkcje. Nie czyta plików i nie łączy się z sieci�
 - **Najpierw dokumenty ze wszystkimi słowami**, potem z częścią. Rzadkie słowo znaczy więcej niż częste, a słowo w tytule więcej niż w treści. Najwyżej są dokumenty, które mają w tytule wszystkie szukane słowa.
 - **Odmiana, wielkość liter i polskie znaki nie mają znaczenia.** „Żółwia” i „zolw” znajdują to samo.
 - **Literówka.** Gdy słowa nie ma w żadnym dokumencie, biblioteka szuka najczęstszego słowa, które różni się jedną literą: dodaną, brakującą, inną albo zamienioną z sąsiednią. Słów krótszych niż 4 litery i liczb nie poprawia.
-- **Cudzysłów** szuka słów obok siebie: `"teoria względności"`.
-- **Minus** wyklucza: `wojna -światowa`.
+- **Cudzysłów** szuka słów obok siebie: `"teoria względności"`. Może być też polski: `„teoria względności”`.
+- **Minus** wyklucza słowo albo całą frazę: `wojna -światowa`, `fizyka -"teoria względności"`.
 - Słowa takie jak „w” i „na” liczą się tylko w cudzysłowie albo gdy w zapytaniu nie ma innych.
 
 ## W serwerze
@@ -51,8 +51,8 @@ Zmierzone na 67 970 artykułach z polskiej Wikipedii (415 MB) i komputerze Apple
 
 | | |
 |---|---|
-| Budowa indeksu | 8–10 s |
-| Pamięć programu razem z artykułami | 3,7 GB |
+| Budowa indeksu | ok. 10 s |
+| Pamięć programu razem z artykułami | 2,8 GB |
 | Jedno zapytanie, średnio | 0,02 ms |
 | Jedno zapytanie z samych częstych słów, średnio | 0,17 ms |
 | Jedno zapytanie z literówką, średnio | 0,21 ms |
@@ -67,7 +67,7 @@ Trafność: zapytania to 1000 losowych tytułów artykułów, po 2–5 słów, a
 
 ## Ograniczenia
 
-- Dokumenty i indeks są w pamięci. Na każdy 1 MB tekstu potrzeba jej ok. 9 MB.
+- Dokumenty i indeks są w pamięci. Na każdy 1 MB tekstu potrzeba jej ok. 7 MB.
 - Najwyżej 16 milionów dokumentów i 16 milionów różnych słów. W zapytaniu liczą się 64 pierwsze słowa.
 - Odmianę zna tylko polską. Słowa w innych językach trzeba wpisać w tej samej formie, choć czasem pasuje też inna.
 - Tekst bez odstępów, np. chiński albo japoński, to dla niej jedno długie słowo.
@@ -85,3 +85,7 @@ sowa test
 ```
 
 Wersja to tag `vX.Y.Z`. Wydanego tagu się nie przesuwa: programy mają w `sowa.toml` hash plików i odrzucą inną treść. Poprawka to zawsze nowa wersja.
+
+## Licencja
+
+[MIT](LICENSE)
