@@ -203,7 +203,7 @@ type Asked
   without_phrases: List<List<Int>>
   missing: Bool
 
-fn find(index: Index, query: String, limit: Int(α > 0)) -> List<String>(len(α) <= limit)
+fn find(index: Index, query: String, limit: Int(value > 0)) -> List<String>(len(value) <= limit)
   asked = understood(index, query)
   words = terms(index, asked.words)
   var pages = []
