@@ -63,6 +63,9 @@ test Minus przed cudzysłowem wyklucza frazę
   find(index, "fizyka -\"\"", 10) == ["2", "1"]
   find(index, "-\"szkole\" \"teoria względności\"", 10) == ["1"]
   find(index, "-\"teoria względności\"", 10) == []
+  find(index, "fizyka -\"Einstein\"", 10) == ["2"]
+  find(index, "\"nowa fizyka\" -\"teoria względności\"", 10) == []
+  find(index, "fizyka -\"teoria względności", 10) == ["2"]
 
 test Cudzysłów może być polski, angielski albo francuski
   index = build([

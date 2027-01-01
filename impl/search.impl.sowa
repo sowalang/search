@@ -224,7 +224,7 @@ fn understood(index: Index, query: String) -> Asked
   var after_minus = false
   var i = 0
   for piece in pieces
-    if i % 2 == 1 && i + 1 < len(pieces) && after_minus
+    if i % 2 == 1 && after_minus
       unwanted = split(plain(piece), " ").filter(word => word != "").map(word => number(index, word))
       if len(unwanted) > 0
         asked = asked with without_phrases: asked.without_phrases + [unwanted]
