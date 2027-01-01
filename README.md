@@ -1,6 +1,6 @@
 # search
 
-Biblioteka w języku [Sowa](https://github.com/marcin/sowa): wyszukuje w tekstach. Zna polską odmianę, poprawia literówki i układa wyniki od najtrafniejszego.
+Biblioteka w języku [Sowa](https://github.com/sowalang/sowa): wyszukuje w tekstach. Zna polską odmianę, poprawia literówki i układa wyniki od najtrafniejszego.
 
 ```sh
 sowa add https://github.com/sowalang/search
