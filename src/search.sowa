@@ -32,7 +32,7 @@ fn build(documents: List<Document>) -> Index
 fn find(index: Index, query: String, limit: Int(α > 0)) -> List<String>(len(α) <= limit)
   desc
     Id dokumentów od najtrafniejszego: najpierw ze wszystkimi słowami, potem z częścią. Tytuł liczy się mocniej.
-    "Cudzysłów" szuka słów obok siebie, a minus przed słowem wyklucza.
+    "Cudzysłów" szuka słów obok siebie, a minus przed słowem albo cudzysłowem wyklucza.
     Słowo, którego nigdzie nie ma, może mieć jedną literówkę.
 
   example
