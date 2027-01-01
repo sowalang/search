@@ -2,6 +2,8 @@
 
 Biblioteka w języku [Sowa](https://github.com/sowalang/sowa): wyszukuje w tekstach. Zna polską odmianę, poprawia literówki i układa wyniki od najtrafniejszego.
 
+**Wersje 0.x są próbne.** Funkcje i typy mogą się zmienić w każdej wersji.
+
 ```sh
 sowa add https://github.com/sowalang/search
 ```
