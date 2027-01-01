@@ -1,0 +1,88 @@
+test Trafniejsze dokumenty są wyżej
+  index = build([
+    Document(id: "psy", title: "Psy", text: "Pies i kot mieszkają razem. Pies pilnuje domu."),
+    Document(id: "koty", title: "Koty", text: "Kot śpi, a kotka poluje na myszy."),
+    Document(id: "ryby", title: "Ryby", text: "Karp pływa w stawie.")])
+  find(index, "kot", 10) == ["koty", "psy"]
+  find(index, "kot", 1) == ["koty"]
+  find(index, "pies kot", 10) == ["psy", "koty"]
+  len(find(index, "kot karp", 10)) == 3
+  find(index, "słoń", 10) == []
+
+test Dokument, który ma w tytule wszystkie szukane słowa, jest wyżej
+  index = build([
+    Document(id: "lista", title: "Lista bitew", text: "Bitwa pod Płowcami, bitwa pod Grunwaldem, bitwa pod Wiedniem. Grunwald, Grunwald!"),
+    Document(id: "bitwa", title: "Bitwa pod Grunwaldem", text: "Stoczona w 1410 roku na polach między wsiami Grunwald, Stębark i Łodwigowo."),
+    Document(id: "wies", title: "Grunwald", text: "Wieś, pod którą była bitwa.")])
+  find(index, "bitwa pod grunwaldem", 10) == ["bitwa", "lista", "wies"]
+  find(index, "grunwald", 1) == ["wies"]
+
+test Odmiana, wielkość liter i polskie znaki nie mają znaczenia
+  index = build([
+    Document(id: "ryby", title: "Ryby", text: "Karp pływa w stawie, a szczupak w rzece."),
+    Document(id: "zolw", title: "Żółw błotny", text: "Gad, który żyje w wodzie. Nie jest rybą.")])
+  find(index, "rybach", 10) == ["ryby", "zolw"]
+  find(index, "stawów", 10) == ["ryby"]
+  find(index, "ZOLW", 10) == ["zolw"]
+  find(index, "Żółwia", 10) == ["zolw"]
+
+test Jedna literówka: inna, brakująca, dodana albo zamieniona litera
+  index = build([
+    Document(id: "ryby", title: "Ryby", text: "Karp i szczupak."),
+    Document(id: "zolw", title: "Żółw", text: "Gad ze skorupą.")])
+  find(index, "żułw", 10) == ["zolw"]
+  find(index, "szcupak", 10) == ["ryby"]
+  find(index, "szczuupak", 10) == ["ryby"]
+  find(index, "szczupka", 10) == ["ryby"]
+  find(index, "sczupka", 10) == []
+  find(index, "gat", 10) == []
+
+test Fraza i wykluczenie
+  index = build([
+    Document(id: "1", title: "Psy", text: "Pies pilnuje domu."),
+    Document(id: "2", title: "Żaby", text: "Żaba w stawie i na lądzie. Dom psa."),
+    Document(id: "3", title: "Staw", text: "Na łące stoi dom.")])
+  find(index, "\"pilnuje domu\"", 10) == ["1"]
+  find(index, "\"domu pilnuje\"", 10) == []
+  find(index, "\"w stawie\"", 10) == ["2"]
+  find(index, "dom -pies", 10) == ["3"]
+  len(find(index, "dom -słoń", 10)) == 3
+  len(find(index, "\"dom", 10)) == 3
+
+test Fraza nie przechodzi z tytułu do treści ani do następnego dokumentu
+  index = build([
+    Document(id: "1", title: "Duży", text: "Dom"),
+    Document(id: "2", title: "Pies", text: "")])
+  find(index, "\"duży dom\"", 10) == []
+  find(index, "\"dom pies\"", 10) == []
+
+test Słowa, które są wszędzie, liczą się tylko same
+  index = build([
+    Document(id: "1", title: "Pies", text: "Pies w domu."),
+    Document(id: "2", title: "Kot", text: "Kot w lesie.")])
+  find(index, "pies w", 10) == ["1"]
+  len(find(index, "w", 10)) == 2
+
+test Dziwne zapytania nic nie psują
+  index = build([Document(id: "1", title: "", text: ""), Document(id: "2", title: "Ёлка 東京", text: "😀 kot")])
+  find(index, "", 10) == []
+  find(index, "  - \"\" \" ?!", 10) == []
+  find(index, "ЁЛКА", 10) == ["2"]
+  find(index, "東京", 10) == ["2"]
+  find(index, "kot", 10) == ["2"]
+  find(build([]), "kot", 10) == []
+
+test Bardzo długie zapytanie
+  letters = chars("abcdefghijklmnopqrstuvwxyz")
+  text = join(letters.map(a => join(letters.map(b => a + b + "7"), " ")), " ")
+  index = build([Document(id: "1", title: "", text: text), Document(id: "2", title: "", text: "kot")])
+  find(index, text, 10) == ["1"]
+
+test Fragment pokazuje najlepsze miejsce
+  text = "1 2 3 4 5 6 7 8 9 tu (Żółw) je\nsałatę. 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30"
+  index = build([Document(id: "1", title: "", text: text)])
+  parts = excerpt(index, "żółwie sałata", text)
+  parts.filter(p => p.found).map(p => p.text) == ["Żółw", "sałatę"]
+  join(parts.map(p => p.text), "") == "… 6 7 8 9 tu (Żółw) je sałatę. 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 …"
+  excerpt(index, "słoń", "Ala ma kota") == [Fragment(text: "Ala ma kota", found: false)]
+  excerpt(index, "żółw", "") == []

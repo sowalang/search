@@ -1,0 +1,52 @@
+desc Wyszukiwanie w tekstach: trafność, polska odmiana, literówki i frazy.
+
+type Document
+  desc To, co ma się dać znaleźć, np. artykuł, produkt albo wiadomość.
+
+  id: String
+  title: String
+  text: String
+
+type Index
+  desc Spis słów ze wszystkich dokumentów. Robi go {build}. Pola są tylko do użytku biblioteki.
+
+  ids: List<String>
+  words: Map<String, Int>
+  endings: Map<Int, Int>
+  starts: List<Int>
+  pages: Bytes
+  impacts: Bytes
+  tops: Bytes
+  tokens: Bytes
+  ends: List<Int>
+
+type Fragment
+  desc Kawałek tekstu. found: czy to słowo z zapytania, które warto zaznaczyć.
+
+  text: String
+  found: Bool
+
+fn build(documents: List<Document>) -> Index
+  desc Czyta wszystkie dokumenty. Wystarczy raz, na początku programu.
+
+fn find(index: Index, query: String, limit: Int(α > 0)) -> List<String>(len(α) <= limit)
+  desc
+    Id dokumentów od najtrafniejszego: najpierw ze wszystkimi słowami, potem z częścią. Tytuł liczy się mocniej.
+    "Cudzysłów" szuka słów obok siebie, a minus przed słowem wyklucza.
+    Słowo, którego nigdzie nie ma, może mieć jedną literówkę.
+
+  example
+    cats = Document(id: "1", title: "Koty", text: "Kot poluje na myszy.")
+    dogs = Document(id: "2", title: "Psy", text: "Pies goni kota sąsiada.")
+    find(build([cats, dogs]), "kotami", 10) == ["1", "2"]
+    find(build([cats, dogs]), "\"kot sąsiada\" -mysz", 10) == ["2"]
+
+fn excerpt(index: Index, query: String, text: String) -> List<Fragment>
+  desc
+    Miejsce w tekście, do 30 słów, które najlepiej pasuje do zapytania. Do pokazania pod wynikiem.
+    Gdy nie ma w nim żadnego szukanego słowa, to początek tekstu.
+
+  example
+    index = build([Document(id: "1", title: "Koty", text: "Lubię koty.")])
+    excerpt(index, "kot", "Lubię koty.").map(f => f.text) == ["Lubię ", "koty", "."]
+    excerpt(index, "kot", "Lubię koty.").map(f => f.found) == [false, true, false]
