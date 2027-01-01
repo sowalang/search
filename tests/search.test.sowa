@@ -26,6 +26,27 @@ test Odmiana, wielkość liter i polskie znaki nie mają znaczenia
   find(index, "ZOLW", 10) == ["zolw"]
   find(index, "Żółwia", 10) == ["zolw"]
 
+test Każda forma słowa na "-yka" albo "-ika" znajduje dokumenty ze wszystkimi innymi
+  not_matching("fizyka fizyki fizyce fizykę fizyką fizyk fizycy") == []
+  not_matching("muzyka muzyki muzyce muzykę muzyką") == []
+  not_matching("klinika kliniki klinice klinikę klinik klinikach") == []
+  not_matching("praktyka praktyce praktykę praktyk praktykach praktykami") == []
+  not_matching("elektronika elektronice elektronikę") == []
+  not_matching("Afryka Afryki Afryce Afrykę") == []
+  not_matching("rolnik rolnika rolnicy rolników") == []
+
+test Słowa podobne do tych na "-yka" i "-ika" mają osobny rdzeń
+  not_matching("uczennica uczennicy uczennicę") == []
+  not_matching("ulica ulicy ulice ulicę") == []
+  not_matching("Katowice Katowic Katowicach") == []
+  not_matching("matryca matryk") == ["matryca", "matryk"]
+
+// Każda forma jest w osobnym dokumencie. Zwraca te, które nie znajdują wszystkich dokumentów.
+fn not_matching(forms: String) -> List<String>
+  words = split(forms, " ")
+  index = build(words.map(word => Document(id: word, title: "", text: word)))
+  return words.filter(word => len(find(index, word, 10)) < len(words))
+
 test Jedna literówka: inna, brakująca, dodana albo zamieniona litera
   index = build([
     Document(id: "ryby", title: "Ryby", text: "Karp i szczupak."),

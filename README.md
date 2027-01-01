@@ -62,7 +62,7 @@ Trafność: zapytania to 1000 losowych tytułów artykułów, po 2–5 słów, a
 | Zapytanie | Pierwszy wynik | Pierwsza dziesiątka |
 |---|---|---|
 | tytuł | 97,3% | 98,7% |
-| tytuł w innej formie gramatycznej | 83,3% | 92,2% |
+| tytuł w innej formie gramatycznej | 83,8% | 92,6% |
 | tytuł z literówką | 84,3% | 91,0% |
 
 ## Ograniczenia
